@@ -1,23 +1,19 @@
 from sqlalchemy.orm import Session
 
-from app.errors import ProfessorNotFoundError
-from app.models import Slot
-from app.repositories import professors as professor_repository
-from app.repositories import slots as slot_repository
-from app.schemas import SlotCreate
+from app.identity import service as identity_service
+from app.slots import repository as slot_repository
+from app.slots.models import Slot
+from app.slots.schemas import SlotCreate
 
 
-def publish_slot(db: Session, slot_c: SlotCreate) -> Slot:
-    if professor_repository.get_by_id(db, slot_c.professor_id) is None:
-        raise ProfessorNotFoundError(
-            f"Professor with ID:{slot_c.professor_id} does not exist"
-        )
-    slot_f = Slot(**slot_c.model_dump())
-    slot_repository.add(db, slot_f)
+def publish_slot(db: Session, slot_in: SlotCreate) -> Slot:
+    identity_service.get_prof_or_raise(db, slot_in.professor_id)
+    slot_out = Slot(**slot_in.model_dump())
+    slot_repository.add(db, slot_out)
     db.commit()
-    db.refresh(slot_f)
-    return slot_f
+    db.refresh(slot_out)
+    return slot_out
 
 
-def ret_list(db: Session) -> list[Slot]:
+def list_slots(db: Session) -> list[Slot]:
     return slot_repository.list_all(db)
