@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Slot
+from app.slots.models import Slot
 
 
 def add(db: Session, slot: Slot) -> Slot:

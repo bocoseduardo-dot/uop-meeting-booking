@@ -1,7 +1,7 @@
 from sqlalchemy import select
 
-from app.database import Base, SessionLocal, engine
-from app.models import Professor
+from app.identity.models import Professor
+from app.shared.database import Base, SessionLocal, engine
 
 
 def seed() -> None:

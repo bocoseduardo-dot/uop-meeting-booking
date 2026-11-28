@@ -2,12 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-
-class ProfessorRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    name: str
+from app.identity.schemas import ProfessorRead
 
 
 class SlotBase(BaseModel):

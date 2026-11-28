@@ -1,9 +1,9 @@
 from fastapi import APIRouter, HTTPException
 
-from app.api.dependecies import SessionDep
-from app.errors import ProfessorNotFoundError
-from app.schemas import SlotCreate, SlotRead
-from app.services import slots as slot_service
+from app.identity.errors import ProfessorNotFoundError
+from app.shared.dependencies import SessionDep
+from app.slots import service as slot_service
+from app.slots.schemas import SlotCreate, SlotRead
 
 router = APIRouter(prefix="/slots")
 
@@ -18,4 +18,4 @@ def create_slot(slot_in: SlotCreate, db: SessionDep):
 
 @router.get("", response_model=list[SlotRead])
 def list_slots(db: SessionDep):
-    return slot_service.ret_list(db)
+    return slot_service.list_slots(db)
