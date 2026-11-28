@@ -11,20 +11,20 @@ from app.shared.database import Base, get_db
 local_testing_engine = create_engine(
     "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
 )
-testing_sesionlocal = sessionmaker(bind=local_testing_engine)
+local_sesion = sessionmaker(bind=local_testing_engine)
 
 
 @pytest.fixture
 def client():
     Base.metadata.create_all(bind=local_testing_engine)
-    with testing_sesionlocal() as db:
+    with local_sesion() as db:
         db.add(
             Professor(name="local_testing_Professor", email="professor@exalmple.com")
         )
         db.commit()
 
     def override_get_db():
-        with testing_sesionlocal() as db:
+        with local_sesion() as db:
             yield db
 
     app.dependency_overrides[get_db] = override_get_db
