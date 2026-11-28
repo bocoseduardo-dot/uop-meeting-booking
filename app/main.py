@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
-from app.api.slots import router as slots_router
-from app.database import Base, engine
+from app.identity.models import Professor  # noqa: F401
+from app.shared.database import Base, engine
+from app.slots.models import Slot  # noqa: F401
+from app.slots.router import router as slots_router
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="uop-meeting-booking", version="0.1.0")

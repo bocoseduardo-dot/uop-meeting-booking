@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 
-from app.models import Professor
+from app.identity.models import Professor
 
 
 def get_by_id(db: Session, Professor_id: int):
