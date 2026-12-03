@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 
-from app.identity.models import Professor  # noqa: F401
+from app.identity.models import Professor, Student  # noqa: F401
+from app.meetings.models import Meeting  # noqa: F401
 from app.shared.database import Base, engine
 from app.slots.models import Slot  # noqa: F401
 from app.slots.router import router as slots_router
