@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.identity import service as identity_service
 from app.slots import repository as slot_repository
+from app.slots.errors import SlotNotFoundError
 from app.slots.models import Slot
 from app.slots.schemas import SlotCreate
 
@@ -13,6 +14,13 @@ def publish_slot(db: Session, slot_in: SlotCreate) -> Slot:
     db.commit()
     db.refresh(slot_out)
     return slot_out
+
+
+def get_slot_or_raise(db: Session, slot_id: int) -> Slot:
+    slot = slot_repository.get_by_id(db, slot_id)
+    if slot is None:
+        raise SlotNotFoundError(f"The slot with the id {slot_id} does not exist")
+    return slot
 
 
 def list_slots(db: Session) -> list[Slot]:

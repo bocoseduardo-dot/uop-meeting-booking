@@ -12,3 +12,7 @@ def add(db: Session, slot: Slot) -> Slot:
 
 def list_all(db: Session) -> list[Slot]:
     return list(db.scalars(select(Slot)).all())
+
+
+def get_by_id(db: Session, slot_id: int) -> Slot | None:
+    return db.get(Slot, slot_id)
