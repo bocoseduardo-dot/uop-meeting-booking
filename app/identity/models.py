@@ -17,3 +17,10 @@ class Professor(Base):
     slots: Mapped[list["Slot"]] = relationship(
         back_populates="professor", cascade="all, delete-orphan"
     )
+
+
+class Student(Base):
+    __tablename__ = "students"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(255), unique=True)
