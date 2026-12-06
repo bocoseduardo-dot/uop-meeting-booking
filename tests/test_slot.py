@@ -19,7 +19,11 @@ def client():
     Base.metadata.create_all(bind=local_testing_engine)
     with local_sesion() as db:
         db.add(
-            Professor(name="local_testing_Professor", email="professor@exalmple.com")
+            Professor(
+                name="local_testing_Professor",
+                email="professor@exalmple.com",
+                password_hash="not-used",
+            )
         )
         db.commit()
 

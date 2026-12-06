@@ -26,9 +26,15 @@ def db():
 
 @pytest.fixture
 def sample_data(db):
-    professor_test = Professor(name="TestProfessor", email="professor@example.com")
-    student1_test = Student(name="TestStudent1", email="student1@example.com")
-    student2_test = Student(name="TestStudent2", email="student2@example.com")
+    professor_test = Professor(
+        name="TestProfessor", email="professor@example.com", password_hash="not-used"
+    )
+    student1_test = Student(
+        name="TestStudent1", email="student1@example.com", password_hash="not-used"
+    )
+    student2_test = Student(
+        name="TestStudent2", email="student2@example.com", password_hash="not-used"
+    )
     slot = Slot(
         professor=professor_test,
         starts_at=datetime(2026, 10, 1, 0, 0),
