@@ -16,3 +16,7 @@ def list_all(db: Session) -> list[Slot]:
 
 def get_by_id(db: Session, slot_id: int) -> Slot | None:
     return db.get(Slot, slot_id)
+
+
+def list_ids_by_professor(db: Session, professor_id: int) -> list[int]:
+    return list(db.scalars(select(Slot.id).where(Slot.professor_id == professor_id)))

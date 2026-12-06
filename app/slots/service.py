@@ -25,3 +25,8 @@ def get_slot_or_raise(db: Session, slot_id: int) -> Slot:
 
 def list_slots(db: Session) -> list[Slot]:
     return slot_repository.list_all(db)
+
+
+def list_slot_ids_for_professor(db: Session, professor_id: int) -> list[int]:
+    """Public function for other modules: the ids of a professor's slots."""
+    return slot_repository.list_ids_by_professor(db, professor_id)

@@ -7,11 +7,12 @@ class MeetingBase(BaseModel):
 
 
 class MeetingCreate(MeetingBase):
-    student_id: int  # temporary
+    """What a student sends. The student is the identified user, never a field."""
 
 
 class MeetingRead(MeetingBase):
     model_config = ConfigDict(from_attributes=True)
+
     id: int
     student_id: int
     status: str
