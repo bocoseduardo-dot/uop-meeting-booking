@@ -44,11 +44,16 @@ def api_client(session_factory):
 
 @pytest.fixture
 def users(session_factory):
-    """One professor with one slot, and two students. Returns their ids."""
+    """Two professors (the first with one slot) and two students. Returns their ids."""
     with session_factory() as session:
         professor = Professor(
             name="Test Professor",
             email="professor@example.com",
+            password_hash=hash_password(PASSWORD),
+        )
+        professor_2 = Professor(
+            name="Test Professor 2",
+            email="professor2@example.com",
             password_hash=hash_password(PASSWORD),
         )
         student_1 = Student(
@@ -67,10 +72,11 @@ def users(session_factory):
             ends_at=datetime(2027, 1, 11, 10, 30),
             location="Office 12",
         )
-        session.add_all([professor, student_1, student_2, slot])
+        session.add_all([professor, professor_2, student_1, student_2, slot])
         session.commit()
         return {
             "professor": professor.id,
+            "professor_2": professor_2.id,
             "student_1": student_1.id,
             "student_2": student_2.id,
             "slot": slot.id,
