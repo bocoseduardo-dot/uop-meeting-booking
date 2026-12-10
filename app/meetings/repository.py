@@ -18,3 +18,7 @@ def list_by_slot_ids(db: Session, slot_ids: list[int]) -> list[Meeting]:
     if not slot_ids:
         return []
     return list(db.scalars(select(Meeting).where(Meeting.slot_id.in_(slot_ids))))
+
+
+def get_by_id(db: Session, meeting_id: int) -> Meeting | None:
+    return db.get(Meeting, meeting_id)
