@@ -32,8 +32,12 @@ def test_other_professor_gets_404(api_client, users):
         f"/meetings/{9999}/accept",
         headers=auth_headers(api_client, "professor2@example.com"),
     )
+    # same error, same code, same text, not taking in acount the ID
     assert response_not_owner.status_code == 404, response_not_owner.text
     assert response_missing.status_code == 404, response_missing.text
+    assert response_not_owner.json()["detail"].replace(str(id_meeting), "ID") == (
+        response_missing.json()["detail"].replace("9999", "ID")
+    )
 
 
 def test_student_cannot_accept(api_client, users):
