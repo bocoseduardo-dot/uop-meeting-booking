@@ -18,7 +18,7 @@ class SlotBase(BaseModel):
 
 
 class SlotCreate(SlotBase):
-    professor_id: int
+    """What a professor sends. The professor is the identified user, never a field."""
 
 
 class SlotRead(SlotBase):
