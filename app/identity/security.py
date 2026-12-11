@@ -23,6 +23,8 @@ ACCESS_TOKEN_MINUTES = 60
 
 _password_hash = PasswordHash.recommended()
 
+DUMMY_PASSWORD_HASH = _password_hash.hash("not-a-real-password")
+
 
 class Role(StrEnum):
     STUDENT = "student"
