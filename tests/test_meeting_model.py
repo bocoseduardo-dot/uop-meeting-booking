@@ -82,3 +82,14 @@ def test_new_request_is_allowed_after_decline(db, sample_data):
     db.commit()
     num_meetings = len(db.scalars(select(Meeting)).all())
     assert num_meetings == 2, f"Expected at least 2 meetings but found {num_meetings!r}"
+
+
+def test_meeting_with_unknown_student_is_rejected(db, sample_data):
+    meeting_unexisting_student = Meeting(
+        slot_id=sample_data["slot"].id,
+        student_id=9999,
+        reason="very good reason",
+    )
+    db.add(meeting_unexisting_student)
+    with pytest.raises(IntegrityError, match="FOREIGN KEY constraint failed"):
+        db.commit()
