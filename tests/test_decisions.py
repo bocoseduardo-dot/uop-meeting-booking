@@ -67,4 +67,4 @@ def test_decline_free_slot(api_client, users):
         headers=auth_headers(api_client, "professor@example.com"),
     )
     assert responses_decline_first.status_code == 200, responses_decline_first.text
-    id_meeting_st2 = create_meeting(api_client, users, "student2@example.com")
+    create_meeting(api_client, users, "student2@example.com")
