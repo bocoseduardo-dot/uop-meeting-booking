@@ -1,35 +1,40 @@
 # UoP Meeting Booking
 
+![CI](https://github.com/bocoseduardo-dot/uop-meeting-booking/actions/workflows/ci.yml/badge.svg)
+
 A web application for scheduling meetings between professors and students at the University of the Peloponnese, based on the time slots that professors publish.
 
 ## Status
 
-Version 0.2.0, milestone M2 in progress. Users can log in, and students can request meetings in published slots. Accepting and declining meetings (US4) and the web pages for meetings are not implemented yet.
+Version 0.3.0, milestone M2. Users log in; professors publish slots and accept or decline meeting requests; students request meetings and see their own. The web page does not have a login yet, so these features are used through the API (see `/docs`).
 
 ## Features
 
-- **Slots:** publish a time slot for a professor, with validation (the end must be after the start, and the location is required), and list all published slots with the professor's name.
+- **Slots:** a logged-in professor publishes a time slot in their own name, with validation (the end must be after the start, and the location is required). Anyone can list the published slots with the professor's name.
 - **Login (US16):** students and professors log in with their email and password and receive an access token. Passwords are stored only as Argon2 hashes.
-- **Meeting requests (US3):** a logged-in student requests a meeting in a slot. A slot can have at most one active meeting (requested or accepted); this is enforced by the database.
+- **Meeting requests (US3):** a logged-in student requests a meeting in a slot, with an optional reason. A slot can have at most one active meeting (requested or accepted); this is enforced by the database.
+- **Accepting and declining (US4):** a professor accepts or declines a requested meeting in their own slots. Declining frees the slot.
 - **My meetings (US5):** each user sees only their own meetings: a student sees the meetings they requested, and a professor sees the meetings in their own slots.
 
 ## API
 
-| Method | Path           | Purpose                                      | Login                      |
-| ------ | -------------- | -------------------------------------------- | -------------------------- |
-| GET    | `/health`      | Checks that the application is running       | No                         |
-| POST   | `/auth/login`  | Logs in and returns an access token          | No                         |
-| POST   | `/slots`       | Publishes a slot                             | No (see known limitations) |
-| GET    | `/slots`       | Lists the published slots                    | No                         |
-| POST   | `/meetings`    | Requests a meeting in a slot (students only) | Yes                        |
-| GET    | `/meetings/me` | Lists the meetings of the logged-in user     | Yes                        |
+| Method | Path                     | Purpose                                                   | Login |
+| ------ | ------------------------ | --------------------------------------------------------- | ----- |
+| GET    | `/health`                | Checks that the application is running                    | No    |
+| POST   | `/auth/login`            | Logs in and returns an access token                       | No    |
+| POST   | `/slots`                 | Publishes a slot (professors only)                        | Yes   |
+| GET    | `/slots`                 | Lists the published slots                                 | No    |
+| POST   | `/meetings`              | Requests a meeting in a slot (students only)              | Yes   |
+| GET    | `/meetings/me`           | Lists the meetings of the logged-in user                  | Yes   |
+| POST   | `/meetings/{id}/accept`  | Accepts a requested meeting (professor of the slot only)  | Yes   |
+| POST   | `/meetings/{id}/decline` | Declines a requested meeting (professor of the slot only) | Yes   |
 
 ## Tech stack
 
 - Python 3.12, FastAPI
 - SQLAlchemy (ORM) over SQLite
 - PyJWT (access tokens) and pwdlib with Argon2 (password hashing)
-- pytest and ruff
+- pytest and ruff, run by GitHub Actions on every pull request
 - Docker for deployment
 - Plain HTML and JavaScript for the web page
 
@@ -51,13 +56,14 @@ python3 -m pip install -r requirements.txt
 
 ## Configuration
 
-| Variable         | Purpose                                                                        | Default                            |
-| ---------------- | ------------------------------------------------------------------------------ | ---------------------------------- |
-| `DATABASE_URL`   | Database connection URL used by SQLAlchemy                                     | `sqlite:///./meeting_booking.db`   |
-| `JWT_SECRET_KEY` | Key used to sign the access tokens                                             | A random key generated at start-up |
-| `SEED_PASSWORD`  | Password of the example accounts created by the seed script (development only) | `dev-password`                     |
+| Variable         | Purpose                                                                                    | Default                                           |
+| ---------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `DATABASE_URL`   | Database connection URL used by SQLAlchemy                                                 | `sqlite:///./meeting_booking.db`                  |
+| `JWT_SECRET_KEY` | Key used to sign the access tokens. **Required**, at least 32 characters                   | None: the application refuses to start without it |
+| `SQL_ECHO`       | Set to `1` to log every SQL statement, for debugging only (the log includes personal data) | Off                                               |
+| `SEED_PASSWORD`  | Password of the example accounts created by the seed script (development only)             | `dev-password`                                    |
 
-If `JWT_SECRET_KEY` is not set, a random key is generated each time the server starts, so tokens stop being valid after a restart. This is fine for development; in any real deployment, set it to a long random value:
+The application does not start without a `JWT_SECRET_KEY` of at least 32 characters. Generate one and export it before starting the server:
 
 ```bash
 export JWT_SECRET_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
@@ -77,7 +83,7 @@ Create the example accounts, a fictional professor (`professor@example.com`) and
 python3 -m app.seed
 ```
 
-Start the server:
+Start the server, with `JWT_SECRET_KEY` exported as shown in Configuration:
 
 ```bash
 python3 -m uvicorn app.main:app --reload
@@ -95,26 +101,28 @@ To try the protected endpoints from `/docs`: call `POST /auth/login` with one of
 ## Run with Docker
 
 ```bash
-docker build -t uop-meeting-booking:0.2.0 .
+docker build -t uop-meeting-booking:0.3.0 .
 docker volume create uop-data
 docker run -d --name uop-api -p 8000:8000 \
   -v uop-data:/app/data \
   -e DATABASE_URL=sqlite:////app/data/meeting_booking.db \
   -e JWT_SECRET_KEY="$JWT_SECRET_KEY" \
   --restart unless-stopped \
-  uop-meeting-booking:0.2.0
+  uop-meeting-booking:0.3.0
 ```
 
-Set `JWT_SECRET_KEY` in your shell first, as shown in Configuration. Then open <http://localhost:8000>. The data is stored in the `uop-data` volume, so it is kept when the container is replaced. To create the example accounts: `docker exec uop-api python -m app.seed`.
+Set `JWT_SECRET_KEY` in your shell first, as shown in Configuration. The application runs as an unprivileged user (`appuser`) inside the container. Then open <http://localhost:8000>. The data is stored in the `uop-data` volume, so it is kept when the container is replaced. To create the example accounts: `docker exec uop-api python -m app.seed`.
 
-If the volume was created with an earlier version, its tables do not have the new columns. In development, remove it with `docker volume rm uop-data` (this deletes its data) and create it again.
+If the volume was created with an earlier version, its tables do not have the new columns and its folder belongs to root. In development, remove it with `docker volume rm uop-data` (this deletes its data) and create it again.
 
 ## Tests
 
 ```bash
-python3 -m pytest -v
-ruff check app/ tests/
+pytest -v
+ruff check .
 ```
+
+The same checks run automatically on every pull request. Ruff uses extended rule sets for probable bugs (`B`) and security problems (`S`), configured in `pyproject.toml`.
 
 ## Project structure
 
@@ -135,9 +143,8 @@ docs/         Project deliverables
 
 ## Known limitations
 
-- `POST /slots` does not require login yet, and the professor is sent in the request body, so anyone can publish a slot for any professor (D7, V1).
+- The web page has no login yet, so its form can no longer publish slots: publishing requires a professor's token. Use `/docs` meanwhile.
 - There is no limit on login attempts (D7, V2).
-- Accepting and declining meetings (US4) and the web pages for login and meetings are not implemented yet.
 - Schema changes are not migrated: the database must be recreated when the models change.
 - Times are stored without a time zone and interpreted as local time in Greece.
 - Overlapping slots for the same professor are not detected.
@@ -153,3 +160,4 @@ The project deliverables are in `docs/`:
 - [D5](docs/D5.md), deployment design (runtime components, data storage, backups and deployment process)
 - [D6](docs/D6.md), architecture trade-off analysis (monolith, modular monolith or microservices)
 - [D7](docs/D7.md), security and privacy analysis
+- [D8](docs/D8.md), code review and refactoring report
