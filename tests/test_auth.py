@@ -1,5 +1,3 @@
-from operator import call
-
 from sqlalchemy import select
 
 from app.identity import service as identity_service

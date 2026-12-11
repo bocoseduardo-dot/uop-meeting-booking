@@ -4,10 +4,10 @@ from app.identity import repository as identity_repository
 from app.identity.errors import InvalidCredentialsError, ProfessorNotFoundError
 from app.identity.models import Professor
 from app.identity.security import (
+    DUMMY_PASSWORD_HASH,
     CurrentUser,
     Role,
     verify_password,
-    DUMMY_PASSWORD_HASH,
 )
 
 
@@ -33,6 +33,7 @@ def authenticate(db: Session, email: str, password: str) -> CurrentUser:
     if professor is not None and verify_password(password, professor.password_hash):
         return CurrentUser(id=professor.id, role=Role.PROFESSOR)
     if professor is None and student is None:
-        # make the verify_password, in order to use the same time when the password wrong
+        # Hash a dummy password so every failed login does the same work and its
+        # timing does not reveal which emails are registered.
         verify_password(password, DUMMY_PASSWORD_HASH)
     raise InvalidCredentialsError("Invalid email or password")

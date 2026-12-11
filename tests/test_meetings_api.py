@@ -81,5 +81,5 @@ def test_student_can_request_meeting_without_reason(api_client, users):
     )
     assert response.status_code == 201, response.text
     assert response.json()["reason"] is None, (
-        f"Created a fake reason when was given None"
+        "Created a fake reason when was given None"
     )

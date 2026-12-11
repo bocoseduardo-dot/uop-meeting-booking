@@ -1,11 +1,11 @@
 from fastapi import APIRouter, HTTPException
 
+from app.identity.dependencies import CurrentUserDep
 from app.identity.errors import ProfessorNotFoundError
 from app.shared.dependencies import SessionDep
+from app.shared.errors import PermissionDeniedError
 from app.slots import service as slot_service
 from app.slots.schemas import SlotCreate, SlotRead
-from app.identity.dependencies import CurrentUserDep
-from app.shared.errors import PermissionDeniedError
 
 router = APIRouter(prefix="/slots")
 

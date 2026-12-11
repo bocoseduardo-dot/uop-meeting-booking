@@ -1,7 +1,4 @@
-from fastapi import responses
-from sqlalchemy.util import b
-
-from tests.conftest import api_client, auth_headers
+from tests.conftest import auth_headers
 
 SLOT = {
     "starts_at": "2027-02-01T10:00:00",
