@@ -34,3 +34,37 @@ def test_other_professor_gets_404(api_client, users):
     )
     assert response_not_owner.status_code == 404, response_not_owner.text
     assert response_missing.status_code == 404, response_missing.text
+
+
+def test_student_cannot_accept(api_client, users):
+    id_meeting = create_meeting(api_client, users)
+    response_student_accepts = api_client.post(
+        f"/meetings/{id_meeting}/accept",
+        headers=auth_headers(api_client, "student1@example.com"),
+    )
+    assert response_student_accepts.status_code == 403, response_student_accepts.text
+
+
+def test_cannot_accept_twice(api_client, users):
+    id_meeting = create_meeting(api_client, users)
+    responses_first_try = api_client.post(
+        f"/meetings/{id_meeting}/accept",
+        headers=auth_headers(api_client, "professor@example.com"),
+    )
+    responses_second_try = api_client.post(
+        f"/meetings/{id_meeting}/accept",
+        headers=auth_headers(api_client, "professor@example.com"),
+    )
+    # We have to make sure first worked, and second didnt.
+    assert responses_first_try.status_code == 200, responses_first_try.text
+    assert responses_second_try.status_code == 409, responses_second_try.text
+
+
+def test_decline_free_slot(api_client, users):
+    id_meeting_st1 = create_meeting(api_client, users, "student1@example.com")
+    responses_decline_first = api_client.post(
+        f"/meetings/{id_meeting_st1}/decline",
+        headers=auth_headers(api_client, "professor@example.com"),
+    )
+    assert responses_decline_first.status_code == 200, responses_decline_first.text
+    id_meeting_st2 = create_meeting(api_client, users, "student2@example.com")
