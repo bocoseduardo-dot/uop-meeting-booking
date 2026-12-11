@@ -3,7 +3,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class MeetingBase(BaseModel):
     slot_id: int
-    reason: str = Field(min_length=1, max_length=500)
+    reason: str | None = Field(default=None, min_length=1, max_length=500)
 
 
 class MeetingCreate(MeetingBase):

@@ -11,7 +11,10 @@ _bearer = HTTPBearer(auto_error=False)
 def get_current_user(
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> CurrentUser:
-    """Identify the user from the "Authorization: Bearer <token>" header, or answer 401."""
+    """Identify the user from the "Authorization: Bearer <token>" header.
+
+    Answers 401 if the token is missing, invalid or expired.
+    """
     user = decode_access_token(credentials.credentials) if credentials else None
     if user is None:
         raise HTTPException(

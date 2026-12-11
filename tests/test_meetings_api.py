@@ -71,3 +71,15 @@ def test_professor_sees_meetings_in_their_own_slots(api_client, users):
     meetings = api_client.get("/meetings/me", headers=headers).json()
     assert len(meetings) == 1
     assert meetings[0]["slot_id"] == users["slot"]
+
+
+def test_student_can_request_meeting_without_reason(api_client, users):
+    response = api_client.post(
+        "/meetings",
+        json={"slot_id": users["slot"]},
+        headers=auth_headers(api_client, "student1@example.com"),
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["reason"] is None, (
+        "Created a fake reason when was given None"
+    )

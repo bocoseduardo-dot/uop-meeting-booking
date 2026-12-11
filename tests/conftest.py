@@ -1,8 +1,15 @@
 """Shared fixtures for the API tests: an in-memory database and example users."""
 
-from datetime import datetime
+import os
 
-import pytest
+# The application refuses to start without JWT_SECRET_KEY (fail fast), and the
+# key is read when app modules are imported. It must be set before the imports
+# below, so they are not at the top of the file on purpose.
+os.environ.setdefault("JWT_SECRET_KEY", "test-only-key-not-a-real-secret-0123456789")
+
+from datetime import datetime  # noqa: E402
+
+import pytest  # noqa: E402
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker

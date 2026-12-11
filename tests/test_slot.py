@@ -1,51 +1,40 @@
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
+from tests.conftest import auth_headers
 
-from app.identity.models import Professor
-from app.main import app
-from app.shared.database import Base, get_db
-
-local_testing_engine = create_engine(
-    "sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool
-)
-local_sesion = sessionmaker(bind=local_testing_engine)
+SLOT = {
+    "starts_at": "2027-02-01T10:00:00",
+    "ends_at": "2027-02-01T10:30:00",
+    "location": "Office 12",
+}
 
 
-@pytest.fixture
-def client():
-    Base.metadata.create_all(bind=local_testing_engine)
-    with local_sesion() as db:
-        db.add(
-            Professor(
-                name="local_testing_Professor",
-                email="professor@exalmple.com",
-                password_hash="not-used",
-            )
-        )
-        db.commit()
-
-    def override_get_db():
-        with local_sesion() as db:
-            yield db
-
-    app.dependency_overrides[get_db] = override_get_db
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(bind=local_testing_engine)
+def test_professor_publishes_slot_in_own_name(api_client, users):
+    response = api_client.post(
+        "/slots", json=SLOT, headers=auth_headers(api_client, "professor@example.com")
+    )
+    assert response.status_code == 201, response.text
 
 
-def test_created_Slot_apears_in_list(client):
-    payload = {
-        "professor_id": 1,
-        "starts_at": "2026-10-26T10:00:00",
-        "ends_at": "2026-10-26T11:00:00",
-        "location": "Office 12",
-    }
-    response = client.post("/slots", json=payload)
+def test_professor_id_in_the_body_is_ignored(api_client, users):
+    new_slot = {**SLOT, "professor_id": users["professor_2"]}
+    response = api_client.post(
+        "/slots",
+        json=new_slot,
+        headers=auth_headers(api_client, "professor@example.com"),
+    )
+    body = response.json()
+    assert response.status_code == 201, response.text
+    assert body["professor"]["name"] == "Test Professor", (
+        f"expected professor1, but given{body['professor']['name']!r}"
+    )
 
-    assert response.status_code == 201
-    assert response.json()["professor"]["name"] == "local_testing_Professor"
-    assert len(client.get("/slots").json()) == 1
+
+def test_student_cannot_publish_slot(api_client, users):
+    response = api_client.post(
+        "/slots", json=SLOT, headers=auth_headers(api_client, "student1@example.com")
+    )
+    assert response.status_code == 403, response.text
+
+
+def test_publish_without_token_returns_401(api_client, users):
+    response = api_client.post("/slots", json=SLOT)
+    assert response.status_code == 401, response.text

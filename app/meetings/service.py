@@ -53,15 +53,12 @@ def _change_meeting_status(
     if user.role != Role.PROFESSOR:
         raise PermissionDeniedError("Only prfessors can accept or decline meetings")
     meeting = meeting_repository.get_by_id(db, meeting_id)
+    not_found = f"Meeting {meeting_id} does not exist"
     if meeting is None:
-        raise MeetingNotFoundError(
-            f"meeting with the requested id:{meeting_id} does not exist."
-        )
+        raise MeetingNotFoundError(not_found)
     slot = slots_service.get_slot_or_raise(db, meeting.slot_id)
     if slot.professor_id != user.id:
-        raise MeetingNotFoundError(
-            f"meeting with the requested id:{meeting_id} does not exist."
-        )
+        raise MeetingNotFoundError(not_found)
     if meeting.status != MeetingStatus.REQUESTED:
         raise InvalidMeetingTransitionError(
             "The meeting that you want to accept/decline is no longer requested"

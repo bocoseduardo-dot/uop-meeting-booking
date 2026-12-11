@@ -18,7 +18,7 @@ class Meeting(Base):
     slot_id: Mapped[int] = mapped_column(ForeignKey("slots.id"))
     student_id: Mapped[int] = mapped_column(ForeignKey("students.id"))
     status: Mapped[str] = mapped_column(String(20), default=MeetingStatus.REQUESTED)
-    reason: Mapped[str] = mapped_column(String(500))
+    reason: Mapped[str | None] = mapped_column(String(500))
     __table_args__ = (
         Index(
             "uq_active_meeting_per_slot",

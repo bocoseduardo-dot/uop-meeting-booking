@@ -1,7 +1,6 @@
 """Password hashing and access tokens (authentication)."""
 
 import os
-import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
@@ -12,11 +11,19 @@ from pwdlib import PasswordHash
 # The signing key comes from the environment and is never committed to git.
 # Without it (local development), a random key is generated at start-up,
 # so tokens stop being valid when the application restarts.
-SECRET_KEY = os.environ.get("JWT_SECRET_KEY") or secrets.token_urlsafe(32)
+SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError(
+        "JWT_SECRET_KEY is not set. It is required to sign access tokens"
+        "Generate one with: "
+        "python3 -c 'import secrets; print(secrets.token_urlsafe(32))'"
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_MINUTES = 60
 
 _password_hash = PasswordHash.recommended()
+
+DUMMY_PASSWORD_HASH = _password_hash.hash("not-a-real-password")
 
 
 class Role(StrEnum):

@@ -1,15 +1,19 @@
 from sqlalchemy.orm import Session
 
 from app.identity import service as identity_service
+from app.identity.security import CurrentUser, Role
+from app.shared.errors import PermissionDeniedError
 from app.slots import repository as slot_repository
 from app.slots.errors import SlotNotFoundError
 from app.slots.models import Slot
 from app.slots.schemas import SlotCreate
 
 
-def publish_slot(db: Session, slot_in: SlotCreate) -> Slot:
-    identity_service.get_prof_or_raise(db, slot_in.professor_id)
-    slot_out = Slot(**slot_in.model_dump())
+def publish_slot(db: Session, slot_in: SlotCreate, user: CurrentUser) -> Slot:
+    if user.role != Role.PROFESSOR:
+        raise PermissionDeniedError("Only professors can publish slots.")
+    identity_service.get_prof_or_raise(db, prof_id=user.id)
+    slot_out = Slot(**slot_in.model_dump(), professor_id=user.id)
     slot_repository.add(db, slot_out)
     db.commit()
     db.refresh(slot_out)
